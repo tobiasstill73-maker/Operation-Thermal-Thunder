@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mission Checklist</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f8; margin: 0; }
+    header { background: #b30000; color: white; padding: 20px; text-align: center; }
+    nav a {
+      margin: 0 15px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .checklist {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    .task.done span { text-decoration: line-through; color: #888; }
+    .task span { flex-grow: 1; margin-left: 10px; }
+    .task button {
+      background: none;
+      border: none;
+      color: #b30000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .add-task {
+      display: flex;
+      margin-top: 20px;
+    }
+    .add-task input {
+      flex-grow: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px 0 0 8px;
+      font-size: 16px;
+    }
+    .add-task button {
+      padding: 10px 20px;
+      background: #b30000;
+      color: white;
+      border: none;
+      border-radius: 0 8px 8px 0;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mission Checklist</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="checklist.html">Checklist</a>
+      <a href="briefing.html">Briefing</a>
+      <a href="shop.html">Shop</a>
+      <a href="films.html">Films</a>
+    </nav>
+  </header>
+  <div class="container">
+    <div class="checklist">
+      <div id="task-list"></div>
+      <div class="add-task">
+        <input type="text" id="new-task" placeholder="Add a new task..." />
+        <button onclick="addTask()">Add</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function renderTasks() {
+      const list = document.getElementById("task-list");
+      list.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const div = document.createElement("div");
+        div.className = "task" + (task.done ? " done" : "");
+        div.innerHTML = `
+          <input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleTask(${index})">
+          <span>${task.text}</span>
+          <button onclick="deleteTask(${index})">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById("new-task");
+      const text = input.value.trim();
+      if (text) {
+        tasks.push({ text, done: false });
+        input.value = "";
+        saveTasks();
+      }
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+    }
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>

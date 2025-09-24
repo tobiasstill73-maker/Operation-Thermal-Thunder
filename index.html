@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Operation Thermal Thunder</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #b30000;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    nav a {
+      margin: 0 15px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .hero {
+      background: url('https://upload.wikimedia.org/wikipedia/en/9/9a/Flag_of_Spain.svg') no-repeat center center;
+      background-size: cover;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-shadow: 1px 1px 4px black;
+      font-size: 32px;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .section h2 {
+      margin-top: 0;
+      color: #b30000;
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    .task.done span {
+      text-decoration: line-through;
+      color: #888;
+    }
+    .task span {
+      flex-grow: 1;
+      margin-left: 10px;
+    }
+    .task button {
+      background: none;
+      border: none;
+      color: #b30000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .add-task {
+      display: flex;
+      margin-top: 20px;
+    }
+    .add-task input {
+      flex-grow: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px 0 0 8px;
+      font-size: 16px;
+    }
+    .add-task button {
+      padding: 10px 20px;
+      background: #b30000;
+      color: white;
+      border: none;
+      border-radius: 0 8px 8px 0;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Operation Thermal Thunder</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="checklist.html">Checklist</a>
+      <a href="briefing.html">Briefing</a>
+      <a href="shop.html">Shop</a>
+      <a href="films.html">films</a>
+    </nav>
+  </header>
+
+  <div class="hero">Mission Ready</div>
+
+  <div class="container">
+    <div class="section">
+      <h2>Mission Itinerary</h2>
+      <div id="itinerary-list"></div>
+      <div class="add-task">
+        <input type="text" id="new-itinerary" placeholder="Add itinerary item..." />
+        <button onclick="addItinerary()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let itinerary = JSON.parse(localStorage.getItem("itinerary")) || [];
+
+    function renderItinerary() {
+      const list = document.getElementById("itinerary-list");
+      list.innerHTML = "";
+      itinerary.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "task" + (item.done ? " done" : "");
+        div.innerHTML = `
+          <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleItinerary(${index})">
+          <span>${item.text}</span>
+          <button onclick="deleteItinerary(${index})">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addItinerary() {
+      const input = document.getElementById("new-itinerary");
+      const text = input.value.trim();
+      if (text) {
+        itinerary.push({ text, done: false });
+        input.value = "";
+        saveItinerary();
+      }
+    }
+
+    function toggleItinerary(index) {
+      itinerary[index].done = !itinerary[index].done;
+      saveItinerary();
+    }
+
+    function deleteItinerary(index) {
+      itinerary.splice(index, 1);
+      saveItinerary();
+    }
+
+    function saveItinerary() {
+      localStorage.setItem("itinerary", JSON.stringify(itinerary));
+      renderItinerary();
+    }
+
+    renderItinerary();
+  </script>
+</body>
+</html>

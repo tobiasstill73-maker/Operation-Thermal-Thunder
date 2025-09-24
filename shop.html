@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mission Supply Shop</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f8; margin: 0; }
+    header { background: #b30000; color: white; padding: 20px; text-align: center; }
+    nav a {
+      margin: 0 15px;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 30px;
+    }
+    .shop, .cart {
+      flex: 1;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .shop-item, .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    .shop-item button, .cart-item button, .checkout-btn {
+      background: #b30000;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .checkout-btn {
+      margin-top: 20px;
+      width: 100%;
+      font-size: 16px;
+    }
+    h2 { color: #b30000; margin-top: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mission Supply Shop</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="checklist.html">Checklist</a>
+      <a href="briefing.html">Briefing</a>
+      <a href="shop.html">Shop</a>
+      <a href="films.html">Films</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="shop">
+      <h2>Available Gear</h2>
+      <div id="shop-items"></div>
+    </div>
+
+    <div class="cart">
+      <h2>Your Cart</h2>
+      <div id="cart-items"></div>
+      <div id="cart-summary" style="margin-top:10px; font-weight:bold;"></div>
+      <button class="checkout-btn" onclick="checkout()">Proceed to Payment</button>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      { name: "Thermal Goggles", price: 120 },
+      { name: "Field Rations Pack", price: 45 },
+      { name: "Encrypted Comms Device", price: 300 },
+      { name: "Portable Solar Charger", price: 85 },
+      { name: "Recon Drone", price: 450 }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function renderShop() {
+      const shop = document.getElementById("shop-items");
+      shop.innerHTML = "";
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "shop-item";
+        div.innerHTML = `
+          <span>${item.name}</span>
+          <span>£${item.price}</span>
+          <button onclick="addToCart('${item.name}', ${item.price})">Add</button>
+        `;
+        shop.appendChild(div);
+      });
+    }
+
+    function renderCart() {
+      const cartList = document.getElementById("cart-items");
+      const summary = document.getElementById("cart-summary");
+      cartList.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price;
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <span>${item.name}</span>
+          <span>£${item.price}</span>
+          <button onclick="removeFromCart(${index})">Remove</button>
+        `;
+        cartList.appendChild(div);
+      });
+
+      summary.textContent = `Total: ${cart.length} items (£${total})`;
+    }
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      saveCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      saveCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty.");
+      } else {
+        alert("Payment processing... Mission gear secured!");
+        cart = [];
+        saveCart();
+      }
+    }
+
+    renderShop();
+    renderCart();
+  </script>
+</body>
+</html>
